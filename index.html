@@ -3,18 +3,82 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#8F2D9C" />
     <title>Laura&amp;Ponto | Laura&amp;Ponto</title>
+    <link rel="icon" type="image/svg+xml" href="/laura-e-ponto/favicon.svg" />
     <meta name="description" content="Fazemos amigurumis e artigos personalizados em crochê. Peças feitas à mão, sob encomenda e à pronta-entrega." />
     <meta property="og:title" content="Laura&amp;Ponto | Laura&amp;Ponto" />
     <meta property="og:site_name" content="Laura&amp;Ponto" />
     <meta property="og:description" content="Fazemos amigurumis e artigos personalizados em crochê. Peças feitas à mão, sob encomenda e à pronta-entrega." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&amp;family=Oswald:wght@400;500;600;700&amp;family=Pangolin:wght@400&amp;family=Raleway:wght@400;500;600;700&amp;display=swap" />
-    <script type="module" crossorigin src="/laura-e-ponto/assets/index-DhL0gpL_.js"></script>
-    <link rel="stylesheet" crossorigin href="/laura-e-ponto/assets/index-QFR2BECZ.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800;900&amp;family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&amp;family=DM+Mono:wght@400;500&amp;family=Pangolin&amp;display=swap" />
+    <script>
+      /*
+       * Acessibilidade — roda antes da primeira pintura.
+       * 1) Aplica as preferências salvas (mesmas regras de src/acessibilidade/preferencias.ts).
+       * 2) Faz `matchMedia('(prefers-reduced-motion…)')` responder à preferência do visitante, não só à do sistema:
+       *    todo o código que já respeitava o sistema passa a respeitar também o painel, sem mudar nada nele.
+       */
+      ;(function () {
+        var h = document.documentElement
+        var mm = window.matchMedia ? window.matchMedia.bind(window) : null
+        window.__lpMatchMediaOriginal = mm
+        var p = {}
+        try { p = JSON.parse(localStorage.getItem('lp-a11y') || '{}') || {} } catch (e) {}
+        var sis = function (q) { return !!(mm && mm(q).matches) }
+        var reduz = p.movimentoReduzido == null ? sis('(prefers-reduced-motion: reduce)') : !!p.movimentoReduzido
+        var contraste = p.contraste == null ? (sis('(prefers-contrast: more)') ? 'alto' : 'padrao') : p.contraste
+        h.setAttribute('data-a11y-movimento', reduz ? 'reduzido' : 'normal')
+        if (contraste !== 'padrao') h.setAttribute('data-a11y-contraste', contraste)
+        if ([125, 150, 200].indexOf(p.texto) >= 0) h.setAttribute('data-a11y-texto', String(p.texto))
+        if (p.espacamento) h.setAttribute('data-a11y-espacamento', '')
+        var fonte = p.fonte || (p.fonteFacil ? 'facil' : 'padrao')
+        if (fonte === 'facil' || fonte === 'dislexia') h.setAttribute('data-a11y-fonte', fonte)
+        if (p.sublinharLinks) h.setAttribute('data-a11y-links', 'sublinhados')
+        if (p.focoReforcado) h.setAttribute('data-a11y-foco', 'reforcado')
+        if (p.libras === false) h.setAttribute('data-a11y-libras', 'oculto')
+        if (!mm) return
+        var ouvintes = []
+        var reduzido = function () { return h.getAttribute('data-a11y-movimento') === 'reduzido' }
+        window.matchMedia = function (q) {
+          if (!/prefers-reduced-motion/.test(q)) return mm(q)
+          var quer = /reduce/.test(q)
+          var lista = {
+            media: q,
+            onchange: null,
+            get matches() { return reduzido() === quer },
+            addEventListener: function (t, f) { if (t === 'change') ouvintes.push([lista, f]) },
+            removeEventListener: function (t, f) { ouvintes = ouvintes.filter(function (o) { return o[1] !== f }) },
+            addListener: function (f) { ouvintes.push([lista, f]) },
+            removeListener: function (f) { ouvintes = ouvintes.filter(function (o) { return o[1] !== f }) },
+            dispatchEvent: function () { return true },
+          }
+          return lista
+        }
+        var antes = reduzido()
+        new MutationObserver(function () {
+          var agora = reduzido()
+          if (agora === antes) return
+          antes = agora
+          ouvintes.forEach(function (o) {
+            var ev = { matches: o[0].matches, media: o[0].media }
+            try { o[1].call(o[0], ev) } catch (e) {}
+          })
+        }).observe(h, { attributes: true, attributeFilter: ['data-a11y-movimento'] })
+      })()
+    </script>
+    <script type="module" crossorigin src="/laura-e-ponto/assets/index-D-VnoE5h.js"></script>
+    <link rel="stylesheet" crossorigin href="/laura-e-ponto/assets/index-DkBL_B80.css">
   </head>
   <body>
     <div id="app"></div>
+    <!-- VLibras (gov.br) — depois do #app, pra ficar por último na ordem de Tab: o widget procura esta marcação; o script é carregado depois que a página abre (main.ts). -->
+    <div vw class="enabled">
+      <div vw-access-button class="active"></div>
+      <div vw-plugin-wrapper>
+        <div class="vw-plugin-top-wrapper"></div>
+      </div>
+    </div>
   </body>
 </html>
